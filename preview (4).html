@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero Track Students</title>
+
+<style>
+body{
+margin:0;
+font-family:system-ui;
+background:#050b1f;
+color:white;
+}
+
+/* NAV */
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px 20px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+position:fixed;
+width:100%;
+top:0;
+}
+
+nav img{
+height:40px;
+border-radius:8px;
+}
+
+nav button{
+background:#00e5ff;
+border:none;
+padding:10px 15px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* HERO */
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+.hero h1{
+font-size:45px;
+}
+
+.hero span{
+color:#00e5ff;
+}
+
+/* SECTIONS */
+.section{
+padding:80px 20px;
+text-align:center;
+}
+
+input,textarea{
+width:80%;
+padding:10px;
+margin:10px;
+border-radius:10px;
+border:none;
+background:#0b1633;
+color:white;
+}
+
+textarea{height:100px;}
+
+button{
+background:#00e5ff;
+border:none;
+padding:10px 15px;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* LOGIN */
+.modal{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+justify-content:center;
+align-items:center;
+}
+
+.box{
+background:#0b1633;
+padding:20px;
+border-radius:12px;
+text-align:center;
+width:300px;
+}
+
+/* DASHBOARD */
+.dash{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#050b1f;
+overflow:auto;
+padding:20px;
+}
+
+.card{
+background:#0b1633;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+border-right:3px solid #00e5ff;
+}
+
+.small{
+padding:8px;
+margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav>
+<img src="/mnt/data/a_clean_modern_logo_branding_image_on_a_dark_blac.png">
+<button onclick="openLogin()">Admin</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+<h1>Zero Track <span>Students</span></h1>
+<p>منصة طلابية احترافية لإدارة الطلبات</p>
+</div>
+
+<!-- ORDER -->
+<div class="section">
+<h2>إرسال طلب</h2>
+<input id="name" placeholder="اسم الطالب">
+<textarea id="msg" placeholder="تفاصيل الطلب"></textarea><br>
+<button onclick="addOrder()">إرسال</button>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="login">
+<div class="box">
+<h3>تسجيل دخول الإدارة</h3>
+<input id="pass" type="password" placeholder="كلمة المرور"><br><br>
+<button onclick="login()">دخول</button>
+<button onclick="closeLogin()">إغلاق</button>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dash">
+<h2>📊 لوحة الإدارة</h2>
+<button onclick="closeDash()">خروج</button>
+
+<div id="list"></div>
+</div>
+
+<script>
+
+/* OPEN LOGIN */
+function openLogin(){
+document.getElementById("login").style.display="flex";
+}
+
+function closeLogin(){
+document.getElementById("login").style.display="none";
+}
+
+/* LOGIN (PASSWORD ONLY) */
+function login(){
+let p=document.getElementById("pass").value;
+
+if(p==="mai68"){
+document.getElementById("login").style.display="none";
+document.getElementById("dash").style.display="block";
+load();
+}else{
+alert("❌ كلمة المرور خطأ");
+}
+}
+
+/* ORDERS */
+function addOrder(){
+let n=document.getElementById("name").value;
+let m=document.getElementById("msg").value;
+
+if(!n||!m){
+alert("أدخل البيانات");
+return;
+}
+
+let data=JSON.parse(localStorage.getItem("orders")||"[]");
+data.push({n,m});
+localStorage.setItem("orders",JSON.stringify(data));
+
+document.getElementById("name").value="";
+document.getElementById("msg").value="";
+alert("تم الإرسال");
+}
+
+/* LOAD */
+function load(){
+let data=JSON.parse(localStorage.getItem("orders")||"[]");
+let box=document.getElementById("list");
+box.innerHTML="";
+
+if(data.length===0){
+box.innerHTML="لا توجد طلبات";
+return;
+}
+
+data.forEach((o,i)=>{
+box.innerHTML+=`
+<div class="card">
+<b>${o.n}</b><br>
+${o.m}<br>
+<button class="small" onclick="del(${i})">حذف</button>
+</div>`;
+});
+}
+
+/* DELETE */
+function del(i){
+let data=JSON.parse(localStorage.getItem("orders")||"[]");
+data.splice(i,1);
+localStorage.setItem("orders",JSON.stringify(data));
+load();
+}
+
+</script>
+
+</body>
+</html>
